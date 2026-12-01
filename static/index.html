@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Password Strength Predictor</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f0f4f8;
+            text-align: center;
+            padding: 60px;
+        }
+
+        .container {
+            background: white;
+            padding: 35px;
+            width: 350px;
+            margin: auto;
+            border-radius: 12px;
+            box-shadow: 0 0 10px #ccc;
+        }
+
+        input {
+            padding: 12px;
+            width: 90%;
+            margin: 15px 0;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Password Strength Predictor</h2>
+
+    <p>Enter an example password:</p>
+
+    <input type="password" id="password"
+           placeholder="Enter example password">
+
+    <br>
+
+    <button onclick="checkStrength()">Check Strength</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+async function checkStrength() {
+    const password = document.getElementById("password").value;
+    const result = document.getElementById("result");
+
+    if (!password) {
+        result.innerText = "Please enter an example password";
+        return;
+    }
+
+    result.innerText = "Checking...";
+
+    try {
+        const response = await fetch("http://127.0.0.1:5000/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({password: password})
+        });
+
+        const data = await response.json();
+
+        result.innerText = data.prediction || data.error;
+    } catch (error) {
+        result.innerText = "Backend connection failed!";
+    }
+}
+</script>
+
+</body>
+</html>
